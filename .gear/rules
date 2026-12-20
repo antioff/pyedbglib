@@ -1,0 +1,5 @@
+# Правила gear для python3-module-pyedbglib (AltLinux): дерево upstream
+# (github.com/microchip-pic-avr-tools/pyedbglib) по тегу <версия> (теги upstream
+# без префикса) -> python3-module-pyedbglib-<версия>.tar.
+spec: .gear/python3-module-pyedbglib.spec
+tar: @version@:. name=@name@-@version@
