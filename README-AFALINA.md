@@ -4,6 +4,73 @@
 
 Upstream: https://github.com/microchip-pic-avr-tools/pyedbglib, лицензия MIT. Зеркало на GitHub: `antioff/pyedbglib` (публичный).
 
+## Описание программы
+
+### Что это и для чего
+
+`pyedbglib` это библиотека Python от Microchip. Она обменивается по USB HID с
+программаторами и отладчиками: MPLAB PICkit 4, Snap, nEDBG (Curiosity Nano),
+Atmel-ICE, JTAGICE3. Своей команды у неё нет. Обычному пользователю она нужна
+только как зависимость `pymcuprog`, а программисту для своих скриптов.
+
+### Установка
+
+От root:
+
+```bash
+apt-get update && apt-get install python3-module-pyedbglib
+```
+
+### Настройка
+
+Настроек нет. Доступ к USB без root дают правила udev Microchip, они в пакете
+`mplab-vscode`.
+
+### Как пользоваться
+
+Порядок работы: создать транспорт, подключиться к программатору, открыть
+нужный протокол, выполнить команды, закрыть сеанс и отключиться. Основные
+модули:
+
+| Модуль | Для чего |
+|---|---|
+| `pyedbglib.hidtransport` | поиск программатора и обмен по USB |
+| `pyedbglib.protocols.housekeepingprotocol` | сведения о программаторе, версия, напряжения |
+| `pyedbglib.protocols.avr8protocol` | работа с AVR |
+
+### Примеры
+
+Прочитать напряжение питания платы, к которой подключён программатор:
+
+```python
+from pyedbglib.hidtransport.hidtransportfactory import hid_transport
+from pyedbglib.protocols.housekeepingprotocol import Jtagice3HousekeepingProtocol as HK
+
+transport = hid_transport()
+transport.connect()
+
+housekeeper = HK(transport)
+housekeeper.start_session()
+voltage = housekeeper.get_le16(HK.HOUSEKEEPING_CONTEXT_ANALOG,
+                               HK.HOUSEKEEPING_ANALOG_VTREF)
+print(voltage / 1000, 'В')
+housekeeper.end_session()
+transport.disconnect()
+```
+
+### Быстрые команды
+
+```bash
+python3 -c 'import pyedbglib; print(pyedbglib.__file__)'   # установлена ли
+rpm -ql python3-module-pyedbglib | grep protocols          # какие протоколы есть
+lsusb -d 03eb:                                             # программаторы Atmel/Microchip
+```
+
+### Что проверено
+
+Имена модулей сверены с содержимым пакета, пример составлен по README проекта.
+С программатором пример не запускался.
+
 ## Как устроен репозиторий
 
 Это клон git upstream (remote `upstream`). Ветка `afalina` начинается с
